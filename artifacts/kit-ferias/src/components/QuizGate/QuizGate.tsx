@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './QuizGate.css';
+import {
+  pixelPageView,
+  pixelLead,
+  pixelViewContent,
+  pixelQuizStart,
+  pixelQuizStep,
+  pixelQuizInterstitial,
+  pixelQuizResult,
+  pixelQuizOfferReveal,
+} from '../../lib/pixel';
 
 type Step =
   | 'intro'
@@ -167,21 +177,6 @@ const PROCESSING_MSGS = [
   'Preparando seu resultado…',
 ];
 
-function track(event: string, data?: Record<string, string>) {
-  try {
-    const w = window as unknown as Record<string, unknown>;
-    if (Array.isArray(w.dataLayer)) {
-      (w.dataLayer as unknown[]).push({ event, ...data });
-    }
-    if (typeof w.fbq === 'function') {
-      const name = event
-        .split('_')
-        .map(p => p.charAt(0).toUpperCase() + p.slice(1))
-        .join('');
-      (w.fbq as Function)('trackCustom', name, data ?? {});
-    }
-  } catch (_) {}
-}
 
 function computeProfile(a: Answers): ProfileKey {
   const s: Record<ProfileKey, number> = { p1: 0, p2: 0, p3: 0, p4: 0 };
@@ -269,7 +264,7 @@ export default function QuizGate() {
     if (ss && safeSteps.includes(ss)) setStep(ss);
 
     setVisible(true);
-    track('quiz_view');
+    // PageView já disparado por SalesPage no mount — não duplicar aqui
   }, []);
 
   useEffect(() => {
@@ -304,10 +299,15 @@ export default function QuizGate() {
         clearInterval(id);
         const p = computeProfile(answers);
         setProfile(p);
-        track('quiz_complete', { quiz_profile: PROFILES[p].slug });
+        // Lead = quiz concluído → sinal de qualificação para a Meta
+        pixelLead({
+          content_name: 'Kit Infantil de Férias',
+          content_category: 'Atividades Infantis',
+          quiz_profile: PROFILES[p].slug,
+        });
         setTimeout(() => {
           setStep('result');
-          track('quiz_result_view', { quiz_profile: PROFILES[p].slug });
+          pixelQuizResult({ quiz_profile: PROFILES[p].slug });
         }, 400);
       }
     }, 650);
@@ -320,7 +320,7 @@ export default function QuizGate() {
     setStep(next);
   };
 
-  const handleStart = () => { track('quiz_start'); goTo('q0'); };
+  const handleStart = () => { pixelQuizStart(); goTo('q0'); };
 
   const handleAnswer = (qStep: Step, key: string, value: string) => {
     if (locked) return;
@@ -329,7 +329,7 @@ export default function QuizGate() {
     setTimeout(() => {
       const newA = { ...answers, [key]: value };
       setAnswers(newA);
-      track('quiz_step', { step: key, answer: value });
+      pixelQuizStep({ step: key, answer: value });
       const next = NEXT_STEP[qStep];
       if (next) goTo(next);
     }, 400);
@@ -342,7 +342,16 @@ export default function QuizGate() {
 
   const handleClose = () => {
     sessionStorage.setItem(SS_COMPLETED, 'true');
-    track('quiz_offer_reveal', profile ? { quiz_profile: PROFILES[profile].slug } : {});
+    const profileSlug = profile ? PROFILES[profile].slug : '';
+    pixelQuizOfferReveal({ quiz_profile: profileSlug });
+    // Produto agora visível → ViewContent após quiz
+    pixelViewContent({
+      content_name: 'Kit Infantil de Férias',
+      content_category: 'Atividades Infantis',
+      content_ids: ['kit_infantil_ferias'],
+      value: 27,
+      currency: 'BRL',
+    });
     setClosing(true);
     setTimeout(() => {
       setVisible(false);
@@ -476,7 +485,7 @@ export default function QuizGate() {
               </p>
               <button
                 className="fst-quiz-cta"
-                onClick={() => { track('quiz_interstitial'); goTo('q3'); }}
+                onClick={() => { pixelQuizInterstitial(); goTo('q3'); }}
               >
                 CONTINUAR MEU RESULTADO
               </button>

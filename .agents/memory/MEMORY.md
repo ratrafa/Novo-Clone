@@ -1,0 +1,1 @@
+- [Meta Pixel — Kit Infantil de Férias](pixel-meta-kit-ferias.md) — arquitetura de eventos, sequência do funil e regra de PageView único.

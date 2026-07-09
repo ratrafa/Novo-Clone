@@ -1,4 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {
+  pixelPageView,
+  pixelViewContent,
+  pixelInitiateCheckout,
+  pixelCtaClick,
+  pixelPricingView,
+  pixelUpsell,
+} from '@/lib/pixel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, Star, ShieldCheck, ChevronRight, Lock, X } from 'lucide-react';
 
@@ -96,6 +104,7 @@ export default function SalesPage() {
   const [timeLeft, setTimeLeft] = useState(COUNTDOWN_SECONDS);
   const [barOpacity, setBarOpacity] = useState(1);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pricingRef = useRef<HTMLElement | null>(null);
 
   // Countdown timer — 60 minutes, then freezes at 00:00:00
   useEffect(() => {
@@ -127,6 +136,43 @@ export default function SalesPage() {
     document.title = "Kit Infantil de Férias — 250 Atividades para as Férias";
   }, []);
 
+  // PageView — dispara sempre ao montar (quiz pode estar na frente, mas a página já foi carregada)
+  useEffect(() => {
+    pixelPageView();
+    // ViewContent — dispara apenas se o quiz já foi concluído ou pulado
+    const quizDone = sessionStorage.getItem('fst_quiz_completed_v1') === 'true';
+    const skipQuiz = new URLSearchParams(window.location.search).get('skip_quiz') === '1';
+    if (quizDone || skipQuiz) {
+      pixelViewContent({
+        content_name: 'Kit Infantil de Férias',
+        content_category: 'Atividades Infantis',
+        content_ids: ['kit_infantil_ferias'],
+        value: 27,
+        currency: 'BRL',
+      });
+    }
+  }, []);
+
+  // PricingView — dispara uma única vez quando a seção de preço entra no viewport
+  useEffect(() => {
+    const el = document.getElementById('pricing');
+    if (!el) return;
+    pricingRef.current = el as HTMLElement;
+    let fired = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !fired) {
+          fired = true;
+          pixelPricingView();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const activitiesList = [
     { emoji: '📖', name: 'Alfabeto ilustrado para colorir', cat: 'Alfabetização', color: 'bg-blue-100 text-blue-800 border-blue-200' },
     { emoji: '🦁', name: 'Animais para colorir', cat: 'Criatividade', color: 'bg-purple-100 text-purple-800 border-purple-200' },
@@ -150,6 +196,7 @@ export default function SalesPage() {
 
   const scrollToOffer = (e: React.MouseEvent) => {
     e.preventDefault();
+    pixelCtaClick('scroll_to_offer');
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -560,7 +607,17 @@ export default function SalesPage() {
 
               <CtaButton
                 variant="outline"
-                onClick={() => setShowUpsell(true)}
+                onClick={() => {
+                  pixelInitiateCheckout({
+                    content_name: 'Kit Essencial',
+                    content_ids: ['kit_essencial'],
+                    value: 10,
+                    currency: 'BRL',
+                    num_items: 1,
+                  });
+                  pixelUpsell({ action: 'view', value_shown: 17 });
+                  setShowUpsell(true);
+                }}
               >
                 QUERO O ESSENCIAL
               </CtaButton>
@@ -621,7 +678,16 @@ export default function SalesPage() {
                 </div>
 
                 <CtaButton
-                  onClick={() => { window.location.href = 'https://pay.kiwify.com.br/FIeXOm2'; }}
+                  onClick={() => {
+                    pixelInitiateCheckout({
+                      content_name: 'Kit Completo',
+                      content_ids: ['kit_completo'],
+                      value: 27,
+                      currency: 'BRL',
+                      num_items: 1,
+                    });
+                    window.location.href = 'https://pay.kiwify.com.br/FIeXOm2';
+                  }}
                   className="relative z-10 text-base sm:text-xl py-4 sm:py-5 animate-[pulse_2s_infinite]"
                 >
                   QUERO O KIT COMPLETO
@@ -782,6 +848,14 @@ export default function SalesPage() {
             <div className="flex flex-col gap-3 sm:gap-4 pt-1">
               <button
                 onClick={() => {
+                  pixelUpsell({ action: 'accept', value_shown: 17 });
+                  pixelInitiateCheckout({
+                    content_name: 'Kit Completo (Upsell)',
+                    content_ids: ['kit_completo_upsell'],
+                    value: 17,
+                    currency: 'BRL',
+                    num_items: 1,
+                  });
                   setShowUpsell(false);
                   window.location.href = 'https://pay.kiwify.com.br/HCl2POX';
                 }}
@@ -792,6 +866,14 @@ export default function SalesPage() {
 
               <button
                 onClick={() => {
+                  pixelUpsell({ action: 'decline' });
+                  pixelInitiateCheckout({
+                    content_name: 'Kit Essencial (Básico)',
+                    content_ids: ['kit_essencial_basico'],
+                    value: 10,
+                    currency: 'BRL',
+                    num_items: 1,
+                  });
                   setShowUpsell(false);
                   window.location.href = 'https://pay.kiwify.com.br/xNbiNo5';
                 }}
