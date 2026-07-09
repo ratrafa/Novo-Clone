@@ -14,7 +14,13 @@
     <meta name="twitter:description" content="250 atividades educativas e divertidas para crianças de 3 a 10 anos. Tudo pronto para usar em casa!" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Meta Pixel Base Code -->
+    <!--
+      Meta Pixel — apenas o loader fbq (fila).
+      O fbq('init') e o carregamento de fbevents.js são feitos pelo
+      Utmify pixel.js logo abaixo — não duplicar aqui.
+      Mantemos o stub para que os eventos React não falhem
+      enquanto o Utmify ainda não terminou de carregar.
+    -->
     <script>
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -24,10 +30,30 @@
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '1548423386983930');
-      /* PageView é disparado pelo React após o quiz — não chamar aqui */
+      /* fbq('init') omitido — o Utmify pixel.js inicializa o pixel */
     </script>
-    <!-- End Meta Pixel Base Code -->
+
+    <!-- Utmify Pixel (rastreamento de conversões / integração Facebook) -->
+    <script>
+      window.pixelId = "6a4e624ff4b9c8b97e7292b0";
+      var a = document.createElement("script");
+      a.setAttribute("async", "");
+      a.setAttribute("defer", "");
+      a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+      document.head.appendChild(a);
+    </script>
+    <!-- End Utmify Pixel -->
+
+    <!-- Utmify UTM (rastreamento de tráfego / origem das visitas) -->
+    <script
+      src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+      data-utmify-prevent-xcod-sck
+      data-utmify-prevent-subids
+      async
+      defer
+    ></script>
+    <!-- End Utmify UTM -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
