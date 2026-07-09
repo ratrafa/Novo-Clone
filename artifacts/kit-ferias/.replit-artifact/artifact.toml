@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Kit Infantil de Férias"
+version = "1.0.0"
+id = "artifacts/kit-ferias"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19044
+
+[services.development]
+run = "pnpm --filter @workspace/kit-ferias run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kit-ferias", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/kit-ferias/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19044"
+BASE_PATH = "/"
