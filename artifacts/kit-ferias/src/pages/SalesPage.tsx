@@ -35,7 +35,7 @@ import julianaPhoto from "@assets/image_1783110024932.webp";
 import robertaPhoto from "@assets/image_1783110817181.webp";
 
 // Import Generated Images
-import heroMockup from "@assets/image_1783206142332.webp";
+import heroMockup from "@assets/image_1783703782785.png";
 import bonus1 from "@assets/generated_images/bonus-1-v2.webp";
 import bonus2 from "@assets/generated_images/bonus-2-v2.webp";
 import bonus3 from "@assets/generated_images/bonus-3-v2.webp";
