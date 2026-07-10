@@ -136,21 +136,16 @@ export default function SalesPage() {
     document.title = "Kit Infantil de Férias — 250 Atividades para as Férias";
   }, []);
 
-  // PageView — dispara sempre ao montar (quiz pode estar na frente, mas a página já foi carregada)
+  // PageView + ViewContent — dispara ao montar
   useEffect(() => {
     pixelPageView();
-    // ViewContent — dispara apenas se o quiz já foi concluído ou pulado
-    const quizDone = sessionStorage.getItem('fst_quiz_completed_v1') === 'true';
-    const skipQuiz = new URLSearchParams(window.location.search).get('skip_quiz') === '1';
-    if (quizDone || skipQuiz) {
-      pixelViewContent({
-        content_name: 'Kit Infantil de Férias',
-        content_category: 'Atividades Infantis',
-        content_ids: ['kit_infantil_ferias'],
-        value: 27,
-        currency: 'BRL',
-      });
-    }
+    pixelViewContent({
+      content_name: 'Kit Infantil de Férias',
+      content_category: 'Atividades Infantis',
+      content_ids: ['kit_infantil_ferias'],
+      value: 27,
+      currency: 'BRL',
+    });
   }, []);
 
   // PricingView — dispara uma única vez quando a seção de preço entra no viewport

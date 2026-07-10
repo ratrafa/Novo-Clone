@@ -2,8 +2,8 @@
  * Meta Pixel helper — centraliza todos os disparos de fbq().
  *
  * Padrão adotado:
- *  - Eventos PADRÃO Meta (ViewContent, Lead, InitiateCheckout…) → fbq('track', …)
- *  - Eventos CUSTOMIZADOS (QuizStart, QuizStep…)                → fbq('trackCustom', …)
+ *  - Eventos PADRÃO Meta (ViewContent, InitiateCheckout…) → fbq('track', …)
+ *  - Eventos CUSTOMIZADOS (PricingView, CtaClick…)        → fbq('trackCustom', …)
  *  - Todos os eventos carregam um `eventID` único (UUID) para
  *    deduplicação com a API de Conversões server-side.
  *  - Falhas silenciosas: nunca lança exceção, log de desenvolvimento.
@@ -39,13 +39,6 @@ export interface ViewContentParams extends BaseParams {
   currency?: Currency;
 }
 
-export interface LeadParams extends BaseParams {
-  content_name?: string;
-  content_category?: string;
-  /** perfil calculado pelo quiz */
-  quiz_profile?: string;
-}
-
 export interface InitiateCheckoutParams extends BaseParams {
   content_name: string;
   value: number;
@@ -56,15 +49,6 @@ export interface InitiateCheckoutParams extends BaseParams {
 }
 
 /** Eventos customizados (audiências + análise de funil) */
-export interface QuizStepParams extends BaseParams {
-  step: string;
-  answer: string;
-}
-
-export interface QuizResultParams extends BaseParams {
-  quiz_profile: string;
-}
-
 export interface UpsellParams extends BaseParams {
   action: 'view' | 'accept' | 'decline';
   value_shown?: number;
@@ -121,20 +105,9 @@ export function pixelPageView(): void {
   dispatch('track', 'PageView');
 }
 
-/**
- * Produto visualizado — dispara quando o usuário chega à sales page
- * após concluir o quiz (ou via skip_quiz).
- */
+/** Produto visualizado — dispara ao montar a sales page. */
 export function pixelViewContent(params: ViewContentParams): void {
   dispatch('track', 'ViewContent', params);
-}
-
-/**
- * Lead gerado — dispara ao revelar o resultado do quiz.
- * Sinal de qualificação: o usuário respondeu todas as perguntas.
- */
-export function pixelLead(params: LeadParams): void {
-  dispatch('track', 'Lead', params);
 }
 
 /**
@@ -147,34 +120,6 @@ export function pixelInitiateCheckout(params: InitiateCheckoutParams): void {
 }
 
 // ─── Eventos customizados ─────────────────────────────────────────────────────
-
-/** Usuário clicou em "Começar" no quiz. */
-export function pixelQuizStart(): void {
-  dispatch('trackCustom', 'QuizStart', { content_name: 'quiz_kit_infantil_ferias' });
-}
-
-/** Usuário respondeu uma pergunta do quiz. */
-export function pixelQuizStep(params: QuizStepParams): void {
-  dispatch('trackCustom', 'QuizStep', params);
-}
-
-/** Usuário chegou ao intersticial (50% do quiz). */
-export function pixelQuizInterstitial(): void {
-  dispatch('trackCustom', 'QuizInterstitial', {
-    content_name: 'quiz_kit_infantil_ferias',
-    progress_pct: 50,
-  });
-}
-
-/** Usuário viu o resultado do quiz. */
-export function pixelQuizResult(params: QuizResultParams): void {
-  dispatch('trackCustom', 'QuizResult', params);
-}
-
-/** Usuário clicou em "Ver meu Kit" no resultado → quiz resolvido. */
-export function pixelQuizOfferReveal(params: QuizResultParams): void {
-  dispatch('trackCustom', 'QuizOfferReveal', params);
-}
 
 /** Seção de preço entrou no viewport (intenção de compra passiva). */
 export function pixelPricingView(): void {
