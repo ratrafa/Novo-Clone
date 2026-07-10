@@ -143,7 +143,7 @@ export default function SalesPage() {
       content_name: 'Kit Infantil de Férias',
       content_category: 'Atividades Infantis',
       content_ids: ['kit_infantil_ferias'],
-      value: 27,
+      value: 24,
       currency: 'BRL',
     });
   }, []);
@@ -479,7 +479,7 @@ export default function SalesPage() {
                 num: '03', color: '#05b586', border: '#05b586',
                 title: 'Oficina de Massinha Criativa',
                 desc: 'Atividades práticas para desenvolver coordenação motora e criatividade.',
-                price: 'R$ 27,00', delay: 0.2,
+                price: 'R$ 24,00', delay: 0.2,
               },
               {
                 img: bonus4, alt: 'Meu Diário das Férias Inesquecíveis',
@@ -642,7 +642,7 @@ export default function SalesPage() {
                   </div>
                   <div className="flex items-baseline gap-1 text-[#F77F00]">
                     <span className="text-xl sm:text-2xl font-bold">R$</span>
-                    <span className="text-4xl sm:text-5xl font-display font-black">27,00</span>
+                    <span className="text-4xl sm:text-5xl font-display font-black">24,00</span>
                   </div>
                   <p className="text-xs sm:text-sm text-green-600 font-bold mt-2 bg-green-50 inline-block px-3 py-1 rounded-full">
                     Pagamento único • Acesso Imediato
@@ -677,7 +677,7 @@ export default function SalesPage() {
                     pixelInitiateCheckout({
                       content_name: 'Kit Completo',
                       content_ids: ['kit_completo'],
-                      value: 27,
+                      value: 24,
                       currency: 'BRL',
                       num_items: 1,
                     });
