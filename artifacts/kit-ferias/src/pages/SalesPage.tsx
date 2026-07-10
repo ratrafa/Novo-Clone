@@ -143,6 +143,7 @@ export default function SalesPage() {
       content_name: 'Kit Infantil de Férias',
       content_category: 'Atividades Infantis',
       content_ids: ['kit_infantil_ferias'],
+      content_type: 'product',
       value: 24,
       currency: 'BRL',
     });
@@ -254,7 +255,7 @@ export default function SalesPage() {
               animate={{ opacity: 1, y: 0 }}
               className="inline-block bg-white text-[#118AB2] font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm border border-[#118AB2]/20 shadow-sm"
             >
-              ✨ EXCLUSIVO PARA AS FÉRIAS SEM TELA
+              ✨ KIT INFANTIL DE FÉRIAS — EDIÇÃO JULHO
             </motion.div>
 
             <motion.h1
@@ -604,8 +605,9 @@ export default function SalesPage() {
                 variant="outline"
                 onClick={() => {
                   pixelInitiateCheckout({
-                    content_name: 'Kit Essencial',
-                    content_ids: ['kit_essencial'],
+                    content_name: 'Kit Infantil de Férias — Essencial',
+                    content_ids: ['kit_infantil_ferias_essencial'],
+                    content_type: 'product',
                     value: 10,
                     currency: 'BRL',
                     num_items: 1,
@@ -675,8 +677,9 @@ export default function SalesPage() {
                 <CtaButton
                   onClick={() => {
                     pixelInitiateCheckout({
-                      content_name: 'Kit Completo',
-                      content_ids: ['kit_completo'],
+                      content_name: 'Kit Infantil de Férias — Completo',
+                      content_ids: ['kit_infantil_ferias_completo'],
+                      content_type: 'product',
                       value: 24,
                       currency: 'BRL',
                       num_items: 1,
@@ -845,8 +848,9 @@ export default function SalesPage() {
                 onClick={() => {
                   pixelUpsell({ action: 'accept', value_shown: 17 });
                   pixelInitiateCheckout({
-                    content_name: 'Kit Completo (Upsell)',
-                    content_ids: ['kit_completo_upsell'],
+                    content_name: 'Kit Infantil de Férias — Completo (Upsell)',
+                    content_ids: ['kit_infantil_ferias_completo'],
+                    content_type: 'product',
                     value: 17,
                     currency: 'BRL',
                     num_items: 1,
@@ -863,8 +867,9 @@ export default function SalesPage() {
                 onClick={() => {
                   pixelUpsell({ action: 'decline' });
                   pixelInitiateCheckout({
-                    content_name: 'Kit Essencial (Básico)',
-                    content_ids: ['kit_essencial_basico'],
+                    content_name: 'Kit Infantil de Férias — Essencial',
+                    content_ids: ['kit_infantil_ferias_essencial'],
+                    content_type: 'product',
                     value: 10,
                     currency: 'BRL',
                     num_items: 1,
